@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zee SMP — Admin Paneli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0b0a0f;
+      color: #f4f2ff;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.16), transparent 48%),
+        radial-gradient(circle at 85% 75%, rgba(168, 85, 247, 0.08), transparent 42%),
+        linear-gradient(to right, rgba(139, 92, 246, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(139, 92, 246, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      min-height: 100vh;
+    }
+
+    .bento-card {
+      background: linear-gradient(165deg, rgba(22, 18, 34, 0.92) 0%, rgba(14, 12, 22, 0.96) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 16px 40px -12px rgba(109, 40, 217, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .purple-btn {
+      background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+      box-shadow: 0 6px 20px -4px rgba(139, 92, 246, 0.55);
+      transition: all 0.2s ease;
+    }
+
+    .purple-btn:hover {
+      background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+      box-shadow: 0 8px 24px -4px rgba(168, 85, 247, 0.72);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-600/40 selection:text-white">
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bento-card rounded-3xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-purple-500/15 pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-600/25 border border-purple-400/40 flex items-center justify-center">
+            <svg class="w-4 h-4 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-white leading-tight">Zee SMP Admin</h1>
+            <p class="text-[11px] font-mono text-purple-300/70">Özel Yönetim Sayfası</p>
+          </div>
+        </div>
+        <a href="index.html" class="text-xs text-zinc-400 hover:text-purple-300 transition-colors">Portal</a>
+      </div>
+
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Yönetici Şifresi</label>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            required
+            placeholder="Şifreyi girin..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0d0b14] border border-purple-500/25 focus:border-purple-400 focus:outline-none text-sm text-white font-mono placeholder:text-zinc-600"
+          />
+          <p id="adminLoginError" class="text-xs text-rose-400 mt-1.5 hidden">Hatalı şifre! Lütfen tekrar deneyin.</p>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl purple-btn text-sm font-semibold text-white cursor-pointer">
+          Panele Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- KUTULU YÖNETİM PANELİ -->
+  <div id="dashboardScreen" class="hidden min-h-screen max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-col gap-5">
+
+    <!-- Üst Yönetim Kartı -->
+    <div class="bento-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-purple-600/25 border border-purple-400/40 flex items-center justify-center">
+          <svg class="w-5 h-5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Zee SMP Admin Paneli</h2>
+          <p id="adminDbStatus" class="text-xs text-purple-300/70">FRD Bağlantısı Kontrol Ediliyor...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="index.html"
+          class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition-colors"
+        >
+          Ana Sayfa
+        </a>
+        <button
+          type="button"
+          onclick="logoutAdmin()"
+          class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-200 cursor-pointer"
+        >
+          Çıkış Yap
+        </button>
+      </div>
+    </div>
+
+    <!-- Sekme Kartı -->
+    <div class="bento-card rounded-2xl p-2.5 flex items-center gap-2 w-fit">
+      <button
+        type="button"
+        id="tabBtnTickets"
+        onclick="switchAdminTab('tickets')"
+        class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-900/50 cursor-pointer transition-all"
+      >
+        Ticketlar (<span id="adminTicketTotal">0</span>)
+      </button>
+      <button
+        type="button"
+        id="tabBtnApps"
+        onclick="switchAdminTab('apps')"
+        class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/10 text-zinc-300 cursor-pointer transition-all"
+      >
+        Başvurular (<span id="adminAppTotal">0</span>)
+      </button>
+    </div>
+
+    <!-- Kutulu Kayıt Kartları -->
+    <div id="adminContentArea" class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-8"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#19142b] border border-purple-400/45 text-sm font-medium text-white shadow-2xl">
+    <svg class="w-4 h-4 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    <span id="toastMessage">İşlem tamamlandı!</span>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      databaseURL: "https://zee-portal-c16aa-default-rtdb.firebaseio.com"
+    };
+
+    const ADMIN_PASSWORD_HASH = "1453FatihBaba";
+    const ADMIN_AUTH_KEY = "zeesmp_admin_auth_v1";
+
+    let tickets = [];
+    let applications = [];
+    let currentAdminTab = "tickets";
+    let pendingAdminRender = false;
+
+    function getDbBaseUrl() {
+      return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+    }
+
+    function isAdminAuthenticated() {
+      return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMessage").textContent = msg;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+      }, 2800);
+    }
+
+    function updateViewState() {
+      const loginEl = document.getElementById("loginScreen");
+      const dashEl = document.getElementById("dashboardScreen");
+      if (isAdminAuthenticated()) {
+        loginEl.classList.add("hidden");
+        dashEl.classList.remove("hidden");
+        dashEl.classList.add("flex");
+        syncAllFromFrd(true);
+      } else {
+        dashEl.classList.add("hidden");
+        dashEl.classList.remove("flex");
+        loginEl.classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminPasswordInput")?.focus(), 80);
+      }
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminPasswordInput").value;
+      if (input === ADMIN_PASSWORD_HASH) {
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+        document.getElementById("adminLoginError").classList.add("hidden");
+        updateViewState();
+        showToast("Admin paneline giriş yapıldı.");
+      } else {
+        document.getElementById("adminLoginError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      document.getElementById("adminPasswordInput").value = "";
+      updateViewState();
+      showToast("Admin oturumu kapatıldı.");
+    }
+
+    async function frdGet(path) {
+      const res = await fetch(`${getDbBaseUrl()}/${path}.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("FRD okuma hatası");
+      return await res.json();
+    }
+
+    async function frdPatch(path, data) {
+      const res = await fetch(`${getDbBaseUrl()}/${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("FRD güncelleme hatası");
+      return true;
+    }
+
+    async function frdDelete(path) {
+      const res = await fetch(`${getDbBaseUrl()}/${path}.json`, { method: "DELETE" });
+      if (!res.ok) throw new Error("FRD silme hatası");
+      return true;
+    }
+
+    function normalizeFrdMap(obj) {
+      if (!obj || typeof obj !== "object") return [];
+      return Object.values(obj).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    }
+
+    function isAdminTyping() {
+      const dash = document.getElementById("dashboardScreen");
+      if (!dash || dash.classList.contains("hidden")) return false;
+      const active = document.activeElement;
+      if (!active) return false;
+      return (
+        dash.contains(active) &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT")
+      );
+    }
+
+    async function syncAllFromFrd(forceRender = false) {
+      if (!isAdminAuthenticated()) return;
+      try {
+        const [tckData, appData] = await Promise.all([
+          frdGet("zee_smp/tickets"),
+          frdGet("zee_smp/applications")
+        ]);
+        tickets = normalizeFrdMap(tckData);
+        applications = normalizeFrdMap(appData);
+        document.getElementById("adminDbStatus").textContent = "FRD Canlı Senkronize — yanıt kutusu her zaman temiz açılır.";
+
+        if (isAdminTyping() && !forceRender) {
+          pendingAdminRender = true;
+        } else {
+          renderAdminPanel();
+          pendingAdminRender = false;
+        }
+      } catch {
+        document.getElementById("adminDbStatus").textContent = "FRD Bağlantı Hatası";
+      }
+    }
+
+    function listenFrdLiveUpdates() {
+      if (typeof EventSource === "undefined") return;
+      try {
+        const es = new EventSource(`${getDbBaseUrl()}/zee_smp.json`);
+        es.addEventListener("put", () => syncAllFromFrd(false));
+        es.addEventListener("patch", () => syncAllFromFrd(false));
+      } catch {}
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      const btnT = document.getElementById("tabBtnTickets");
+      const btnA = document.getElementById("tabBtnApps");
+
+      if (tab === "tickets") {
+        btnT.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-900/50 cursor-pointer transition-all";
+        btnA.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/10 text-zinc-300 cursor-pointer transition-all";
+      } else {
+        btnA.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-900/50 cursor-pointer transition-all";
+        btnT.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/10 text-zinc-300 cursor-pointer transition-all";
+      }
+      renderAdminPanel();
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "Onaylandı":
+        case "Çözüldü":
+          return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        case "Reddedildi":
+          return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+        case "İnceleniyor":
+          return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+        default:
+          return "bg-purple-500/15 text-purple-300 border-purple-500/30";
+      }
+    }
+
+    function getCategoryBadgeClass(category) {
+      switch (category) {
+        case "Oyuncu Şikayeti":
+          return "bg-rose-500/10 text-rose-300 border-rose-500/25";
+        case "Bug Bildirimi":
+          return "bg-amber-500/10 text-amber-300 border-amber-500/25";
+        case "Medya":
+          return "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/25";
+        default:
+          return "bg-purple-500/10 text-purple-300 border-purple-500/25";
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAdminPanel() {
+      const area = document.getElementById("adminContentArea");
+      document.getElementById("adminTicketTotal").textContent = tickets.length;
+      document.getElementById("adminAppTotal").textContent = applications.length;
+
+      if (currentAdminTab === "tickets") {
+        if (!tickets.length) {
+          area.innerHTML = `<div class="col-span-full bento-card rounded-3xl p-8 text-center text-sm text-zinc-400">Hiç ticket bulunmuyor.</div>`;
+          return;
+        }
+
+        area.innerHTML = tickets.map(t => `
+          <div class="bento-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-purple-300">#${escapeHtml(t.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getCategoryBadgeClass(t.category)}">${escapeHtml(t.category)}</span>
+                  <span class="text-xs text-zinc-300 font-medium">Oyuncu: <strong class="text-white">${escapeHtml(t.nick)}</strong></span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#0e0b18]/90 border border-white/5 space-y-1.5">
+                <div class="text-sm font-bold text-white">${escapeHtml(t.subject)}</div>
+                <p class="text-xs text-zinc-300 whitespace-pre-line">${escapeHtml(t.message)}</p>
+                ${t.reportedPlayer ? `<div class="text-xs text-rose-300 pt-1 font-mono">Şikayet Edilen: ${escapeHtml(t.reportedPlayer)} ${t.evidence ? `| Kanıt: ${escapeHtml(t.evidence)}` : ""}</div>` : ""}
+                ${t.location ? `<div class="text-xs text-amber-300 pt-1 font-mono">Konum/Bug Yeri: ${escapeHtml(t.location)}</div>` : ""}
+              </div>
+
+              ${t.reply ? `
+                <div class="p-3 rounded-2xl bg-purple-950/50 border border-purple-500/25 text-xs text-purple-100">
+                  <span class="font-semibold text-purple-300 block mb-0.5">Son Yetkili Yanıtı:</span>
+                  ${escapeHtml(t.reply)}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="space-y-2.5 pt-3 border-t border-white/10">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="tckStatus_${escapeHtml(t.id)}" class="px-3 py-2 rounded-xl bg-[#0b0912] border border-purple-500/25 text-xs text-white">
+                  <option value="Açık" ${t.status === "Açık" ? "selected" : ""}>Açık</option>
+                  <option value="İnceleniyor" ${t.status === "İnceleniyor" ? "selected" : ""}>İnceleniyor</option>
+                  <option value="Çözüldü" ${t.status === "Çözüldü" ? "selected" : ""}>Çözüldü</option>
+                  <option value="Reddedildi" ${t.status === "Reddedildi" ? "selected" : ""}>Reddedildi</option>
+                </select>
+                <input
+                  type="text"
+                  id="tckReply_${escapeHtml(t.id)}"
+                  value=""
+                  placeholder="Yeni yetkili yanıtı yaz..."
+                  class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#0b0912] border border-purple-500/25 text-xs text-white placeholder:text-zinc-600"
+                />
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono text-zinc-500">${escapeHtml(t.createdAt)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="saveTicketAdminResponse('${escapeHtml(t.id)}')"
+                    class="py-2 px-4 rounded-xl purple-btn text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Kaydet
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteTicketAdmin('${escapeHtml(t.id)}')"
+                    title="Sil"
+                    class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        if (!applications.length) {
+          area.innerHTML = `<div class="col-span-full bento-card rounded-3xl p-8 text-center text-sm text-zinc-400">Hiç başvuru bulunmuyor.</div>`;
+          return;
+        }
+
+        area.innerHTML = applications.map(a => {
+          const igHandle = a.instagram || a.discord || "-";
+          return `
+          <div class="bento-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-bold text-purple-300">#${escapeHtml(a.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getCategoryBadgeClass(a.category)}">${escapeHtml(a.category)}</span>
+                  <span class="text-xs text-white font-bold">${escapeHtml(a.nick)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeClass(a.status)}">${escapeHtml(a.status)}</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#0e0b18]/90 border border-white/5 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
+                  <span>Instagram: <strong class="text-purple-200">${escapeHtml(igHandle)}</strong></span>
+                  <span>Yaş: <strong class="text-white">${escapeHtml(a.age)}</strong></span>
+                </div>
+                <p class="text-xs text-zinc-300 whitespace-pre-line pt-1">${escapeHtml(a.notes)}</p>
+                ${a.mediaLink ? `<div class="text-xs font-mono text-purple-300 pt-1">Link: ${escapeHtml(a.mediaLink)}</div>` : ""}
+              </div>
+
+              ${a.reply ? `
+                <div class="p-3 rounded-2xl bg-purple-950/50 border border-purple-500/25 text-xs text-purple-100">
+                  <span class="font-semibold text-purple-300 block mb-0.5">Son Yetkili Notu:</span>
+                  ${escapeHtml(a.reply)}
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="space-y-2.5 pt-3 border-t border-white/10">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="appStatus_${escapeHtml(a.id)}" class="px-3 py-2 rounded-xl bg-[#0b0912] border border-purple-500/25 text-xs text-white">
+                  <option value="Beklemede" ${a.status === "Beklemede" ? "selected" : ""}>Beklemede</option>
+                  <option value="Onaylandı" ${a.status === "Onaylandı" ? "selected" : ""}>Onaylandı</option>
+                  <option value="Reddedildi" ${a.status === "Reddedildi" ? "selected" : ""}>Reddedildi</option>
+                </select>
+                <input
+                  type="text"
+                  id="appReply_${escapeHtml(a.id)}"
+                  value=""
+                  placeholder="Yeni başvuru geri dönüşü / not yaz..."
+                  class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#0b0912] border border-purple-500/25 text-xs text-white placeholder:text-zinc-600"
+                />
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono text-zinc-500">${escapeHtml(a.createdAt)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="saveAppAdminResponse('${escapeHtml(a.id)}')"
+                    class="py-2 px-4 rounded-xl purple-btn text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Kaydet
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteAppAdmin('${escapeHtml(a.id)}')"
+                    title="Sil"
+                    class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 cursor-pointer"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+    }
+
+    async function saveTicketAdminResponse(id) {
+      const statusVal = document.getElementById(`tckStatus_${id}`).value;
+      const inputEl = document.getElementById(`tckReply_${id}`);
+      const newReply = inputEl.value.trim();
+      const existing = tickets.find(item => item.id === id);
+      const replyVal = newReply ? newReply : (existing?.reply || "");
+
+      await frdPatch(`zee_smp/tickets/${id}`, { status: statusVal, reply: replyVal });
+      inputEl.value = "";
+      await syncAllFromFrd(true);
+      showToast(`#${id} ticket güncellendi.`);
+    }
+
+    async function deleteTicketAdmin(id) {
+      await frdDelete(`zee_smp/tickets/${id}`);
+      await syncAllFromFrd(true);
+      showToast(`#${id} ticket silindi.`);
+    }
+
+    async function saveAppAdminResponse(id) {
+      const statusVal = document.getElementById(`appStatus_${id}`).value;
+      const inputEl = document.getElementById(`appReply_${id}`);
+      const newReply = inputEl.value.trim();
+      const existing = applications.find(item => item.id === id);
+      const replyVal = newReply ? newReply : (existing?.reply || "");
+
+      await frdPatch(`zee_smp/applications/${id}`, { status: statusVal, reply: replyVal });
+      inputEl.value = "";
+      await syncAllFromFrd(true);
+      showToast(`#${id} başvuru güncellendi.`);
+    }
+
+    async function deleteAppAdmin(id) {
+      await frdDelete(`zee_smp/applications/${id}`);
+      await syncAllFromFrd(true);
+      showToast(`#${id} başvuru silindi.`);
+    }
+
+    document.getElementById("adminContentArea")?.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (pendingAdminRender && !isAdminTyping() && isAdminAuthenticated()) {
+          pendingAdminRender = false;
+          renderAdminPanel();
+        }
+      }, 150);
+    });
+
+    updateViewState();
+    listenFrdLiveUpdates();
+    setInterval(() => syncAllFromFrd(false), 12000);
+  </script>
+</body>
+</html>
