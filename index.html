@@ -174,7 +174,7 @@
       databaseURL: "https://zee-portal-c16aa-default-rtdb.firebaseio.com"
     };
 
-    const ADMIN_PASSWORD_HASH = "6367664e0e3d8aa0b477948d1fa0ac13aba9a96a1eac696ab9f58129f390baba";
+    const ADMIN_PASSWORD = "1453FatifBaba";
     const ADMIN_AUTH_KEY = "zeesmp_admin_auth_v1";
 
     let tickets = [];
@@ -317,8 +317,7 @@
     async function verifyAdminPassword(e) {
       e.preventDefault();
       const input = document.getElementById("adminPasswordInput").value;
-      const inputHash = await sha256Hex(input);
-      if (inputHash === ADMIN_PASSWORD_HASH) {
+      if (input === ADMIN_PASSWORD) {
         try { sessionStorage.setItem(ADMIN_AUTH_KEY, "true"); } catch {}
         document.getElementById("adminLoginError").classList.add("hidden");
         updateViewState();
